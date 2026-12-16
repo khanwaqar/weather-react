@@ -1,70 +1,80 @@
-# Getting Started with Create React App
+# SkyPulse
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+SkyPulse is a responsive weather intelligence dashboard for checking current conditions, exploring air quality, comparing cities, planning outdoor activities and travel, and reviewing historical weather. Forecast and air-quality values are modelled estimates from Open-Meteo, not official warnings.
 
-## Available Scripts
+## Product features
 
-In the project directory, you can run:
+- Live conditions, 24-hour outlook, 14-day forecast, temperature chart and sunrise/sunset
+- City search, saved places, recent locations and optional device geolocation
+- U.S. AQI categories with pollutant detail and hourly trends
+- Side-by-side comparisons for up to four cities
+- Weather map with OpenStreetMap tiles and attribution
+- Activity suitability ranking, date-specific trip weather, and historical archive lookup
+- Configurable local weather-watch thresholds and browser notifications while the app is open
+- Celsius/Fahrenheit, wind and precipitation units, 12/24-hour time, light/dark themes
+- Offline app shell, persisted weather cache, installable PWA manifest and CSV exports
 
-### `npm start`
+## Run locally
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Requirements: Node.js 22.12 or newer and npm.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```sh
+npm ci
+npm run dev
+```
 
-### `npm test`
+Vite prints the local URL (normally `http://localhost:5173`). No API keys or `.env` file are required. Open-Meteo endpoints are called directly from the browser.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Quality checks
 
-### `npm run build`
+```sh
+npm run lint       # ESLint
+npm test           # Vitest unit and service-adapter tests
+npm run typecheck  # TypeScript
+npm run build      # production build (includes typecheck)
+npm run test:e2e   # Playwright browser tests
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Playwright requires its Chromium browser (`npx playwright install chromium`). See [docs/TESTING.md](docs/TESTING.md).
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Routes
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+| Route | Purpose |
+| --- | --- |
+| `/` | Weather dashboard |
+| `/compare` | Compare up to four cities |
+| `/air-quality` | AQI and pollutant detail |
+| `/planner` | Outdoor activity windows |
+| `/travel` | Weather for a selected trip date |
+| `/history` | Historical daily weather and CSV export |
+| `/map` | Interactive city weather map |
+| `/settings` | Units, theme, weather watch, privacy and install |
 
-### `npm run eject`
+## Architecture and deployment
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+- React 19 + TypeScript + Vite 7, with React Router, TanStack Query, Zustand, Tailwind CSS 4, Recharts and Leaflet.
+- Provider payloads are normalized in `src/services/api/openMeteo.ts`; typed domain models live in `src/types/weather.ts`.
+- TanStack Query handles request lifecycle and cache; Zustand persists preferences and locations locally. Query cache persistence supports returning offline visits.
+- Route chunks are lazy-loaded, while charting and map libraries are split from the main bundle.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/API_INTEGRATION.md](docs/API_INTEGRATION.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for details.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### Screenshots
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Desktop dashboard:
 
-## Learn More
+![SkyPulse desktop dashboard](docs/screenshots/skypulse-desktop.png)
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Mobile dashboard:
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+![SkyPulse mobile dashboard](docs/screenshots/skypulse-mobile.png)
 
-### Code Splitting
+## Data, privacy and attribution
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+SkyPulse does not require an account or API key. Favorites, recent city choices, unit/theme settings and cached query data are stored in this browser. Device location is requested only when the user chooses “Use my current location”; it is used for the forecast session and is excluded from saved location persistence. Weather and air-quality requests go to Open-Meteo. Map tiles are served by OpenStreetMap tile infrastructure and retain visible attribution. Browser notifications are optional and checked only while the application is open.
 
-### Analyzing the Bundle Size
+Open-Meteo provides weather and air-quality model estimates; availability, coverage, update cadence and forecast skill vary by location. Historical data is supplied by its archive API. These estimates do not replace official local weather alerts, public-health guidance or emergency services.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## License and credits
 
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+This project is a portfolio application. Review provider and map-tile terms before operating a high-traffic public deployment. See [docs/API_INTEGRATION.md](docs/API_INTEGRATION.md) for sources and attribution.
